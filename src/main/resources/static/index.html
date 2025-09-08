@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>To-Do List</title>
+</head>
+<body>
+<h1>Мой To-Do List</h1>
+
+<!-- Форма добавления -->
+<label for="title"></label><input id="title" placeholder="Задача">
+<label for="desc"></label><input id="desc" placeholder="Описание">
+<button onclick="addTask()">Добавить</button>
+
+<!-- Список задач -->
+<ul id="tasks"></ul>
+
+<script>
+    async function loadTasks() {
+        let res = await fetch('/tasks');
+        let tasks = await res.json();
+        let list = document.getElementById('tasks');
+        list.innerHTML = '';
+        tasks.forEach(t => {
+            let li = document.createElement('li');
+            li.textContent = t.title + (t.completed ? " ✅" : "");
+            list.appendChild(li);
+        });
+    }
+
+    async function addTask() {
+        let title = document.getElementById('title').value;
+        let desc = document.getElementById('desc').value;
+        if (!title) return alert("Введите название задачи!");
+        await fetch('/tasks', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({title: title, description: desc})
+        });
+        document.getElementById('title').value = '';
+        document.getElementById('desc').value = '';
+        await loadTasks();
+    }
+
+    // Загружаем задачи при открытии страницы
+    loadTasks();
+</script>
+</body>
+</html>

@@ -44,3 +44,4 @@ build/
 /todo.db
 /data/todo_db.mv.db
 /data/todo_db.trace.db
+/data/todo_db.lock.db

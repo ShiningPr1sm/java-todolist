@@ -1,49 +1,478 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>To-Do List</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My To-Do List</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #F3EFFF;
+            color: #4B0082;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background-color: #ffffff;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            box-sizing: border-box;
+        }
+
+        h1 {
+            color: #8A2BE2;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            font-weight: 600;
+        }
+
+        #addTaskForm {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 30px;
+            padding: 20px;
+            background-color: #F8F0FF;
+            border-radius: 8px;
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        #addTaskForm input[type="text"] {
+            flex: 1;
+            padding: 12px 15px;
+            border: 1px solid #BDBADF;
+            border-radius: 6px;
+            font-size: 1em;
+            min-width: 150px;
+        }
+
+        #addTaskForm button {
+            padding: 12px 20px;
+            background-color: #8A2BE2;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 500;
+            transition: background-color 0.2s ease-in-out;
+        }
+
+        #addTaskForm button:hover {
+            background-color: #6A0DAD;
+        }
+
+        #addTaskForm button:disabled {
+            background-color: #9370DB;
+            cursor: not-allowed;
+        }
+
+        .filters {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            justify-content: center;
+        }
+
+        .filters button {
+            padding: 8px 15px;
+            border: 1px solid #8A2BE2;
+            border-radius: 5px;
+            background-color: white;
+            color: #8A2BE2;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            font-size: 0.9em;
+        }
+
+        .filters button:hover {
+            background-color: #E6E6FA;
+        }
+
+        .filters button.active {
+            background-color: #8A2BE2;
+            color: white;
+        }
+
+        #tasks {
+            list-style: none;
+            padding: 0;
+        }
+
+        .task-item {
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+            margin-bottom: 10px;
+            background-color: #fcfcfc;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            transition: background-color 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+        }
+
+        .task-item:hover {
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.12);
+        }
+
+        .task-item input[type="checkbox"] {
+            margin-right: 15px;
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            flex-shrink: 0;
+            border: 1px solid #BDBADF;
+            border-radius: 4px;
+            appearance: none;
+            -webkit-appearance: none;
+            outline: none;
+            position: relative;
+        }
+
+        .task-item input[type="checkbox"]:checked {
+            background-color: #8A2BE2;
+            border-color: #8A2BE2;
+        }
+
+        .task-item input[type="checkbox"]:checked::after {
+            content: '✔';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-size: 14px;
+        }
+
+        .task-content {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .task-content h3 {
+            margin: 0;
+            color: #4B0082;
+            font-size: 1.2em;
+            font-weight: 600;
+        }
+
+        .task-content p {
+            margin: 5px 0 0;
+            font-size: 0.9em;
+            color: #6A0DAD;
+            line-height: 1.4;
+        }
+
+        .task-content small {
+            font-size: 0.75em;
+            color: #9370DB;
+            margin-top: 5px;
+        }
+
+        .task-item.completed {
+            background-color: #F8F0FF;
+            text-decoration: line-through;
+            color: #999;
+            opacity: 0.8;
+        }
+
+        .task-item.completed .task-content h3 {
+            color: #999;
+        }
+        .task-item.completed .task-content p {
+            color: #a0a0a0;
+        }
+
+        .task-item.completed .task-actions button {
+            text-decoration: none;
+            opacity: 1;
+        }
+
+        .task-actions {
+            display: flex;
+            gap: 8px;
+            margin-left: 15px;
+            flex-shrink: 0;
+        }
+
+        .task-actions button {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9em;
+            font-weight: 500;
+            transition: background-color 0.2s ease-in-out, transform 0.1s ease-in-out;
+        }
+
+        .task-actions button:hover {
+            transform: translateY(-1px);
+        }
+
+        .task-actions .edit-btn {
+            background-color: #DA70D6;
+            color: white;
+        }
+
+        .task-actions .edit-btn:hover {
+            background-color: #C71585;
+        }
+
+        .task-actions .delete-btn {
+            background-color: #C71585;
+            color: white;
+        }
+
+        .task-actions .delete-btn:hover {
+            background-color: #A0522D;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+            h1 {
+                font-size: 2em;
+            }
+            #addTaskForm {
+                flex-direction: column;
+            }
+            #addTaskForm input[type="text"] {
+                width: 100%;
+                margin-right: 0;
+            }
+            #addTaskForm button {
+                width: 100%;
+            }
+            .task-item {
+                flex-direction: column;
+                align-items: flex-start;
+                padding: 10px 15px;
+            }
+            .task-item input[type="checkbox"] {
+                margin-bottom: 10px;
+            }
+            .task-actions {
+                width: 100%;
+                justify-content: flex-end;
+                margin-top: 10px;
+                margin-left: 0;
+            }
+        }
+    </style>
 </head>
 <body>
-<h1>Мой To-Do List</h1>
+<div class="container">
+    <h1>My To-Do List</h1>
 
-<!-- Форма добавления -->
-<label for="title"></label><input id="title" placeholder="Задача">
-<label for="desc"></label><input id="desc" placeholder="Описание">
-<button onclick="addTask()">Добавить</button>
+    <div id="addTaskForm">
+        <input id="title" type="text" placeholder="Task Title" onkeyup="checkInput()">
+        <input id="description" type="text" placeholder="Task Description (optional)">
+        <button id="addButton" onclick="addTask()" disabled>Add Task</button>
+    </div>
 
-<!-- Список задач -->
-<ul id="tasks"></ul>
+    <div class="filters">
+        <button id="filter-all" class="active" onclick="filterTasks('all')">All</button>
+        <button id="filter-active" onclick="filterTasks('active')">Active</button>
+        <button id="filter-completed" onclick="filterTasks('completed')">Completed</button>
+    </div>
+
+    <ul id="tasks">
+        <!-- Tasks will be here!!! -->
+    </ul>
+</div>
 
 <script>
+    let currentFilter = 'all';
+
+    document.addEventListener('DOMContentLoaded', () => {
+        loadTasks();
+        checkInput();
+    });
+
+    function checkInput() {
+        const titleInput = document.getElementById('title');
+        const addButton = document.getElementById('addButton');
+        addButton.disabled = !titleInput.value.trim();
+    }
+
     async function loadTasks() {
-        let res = await fetch('/tasks');
-        let tasks = await res.json();
-        let list = document.getElementById('tasks');
-        list.innerHTML = '';
-        tasks.forEach(t => {
-            let li = document.createElement('li');
-            li.textContent = t.title + (t.completed ? " ✅" : "");
-            list.appendChild(li);
-        });
+        try {
+            const res = await fetch('/tasks');
+            if (!res.ok) {
+                throw new Error(`HTTP error! status: ${res.status}`);
+            }
+            const tasks = await res.json();
+            const list = document.getElementById('tasks');
+            list.innerHTML = '';
+
+            const filteredTasks = tasks.filter(task => {
+                if (currentFilter === 'active') return !task.completed;
+                if (currentFilter === 'completed') return task.completed;
+                return true; // 'all' filter
+            });
+
+            if (filteredTasks.length === 0) {
+                const noTasksMessage = document.createElement('li');
+                noTasksMessage.textContent = "No tasks found. Add a new one!";
+                noTasksMessage.style.textAlign = 'center';
+                noTasksMessage.style.padding = '20px';
+                noTasksMessage.style.color = '#6A0DAD';
+                list.appendChild(noTasksMessage);
+                return;
+            }
+
+            filteredTasks.forEach(t => {
+                const li = document.createElement('li');
+                li.className = `task-item ${t.completed ? 'completed' : ''}`;
+                li.dataset.taskId = t.id;
+                li.innerHTML = `
+                        <input type="checkbox" ${t.completed ? 'checked' : ''} onchange="toggleTaskCompletion(${t.id}, this.checked)">
+                        <div class="task-content">
+                            <h3>${escapeHtml(t.title)}</h3>
+                            <p>${escapeHtml(t.description ? t.description : 'No description')}</p> <!-- 1. Changed text -->
+                            <small>Created: ${new Date(t.createdAt).toLocaleString('en-US')}</small> <!-- 1. Changed locale -->
+                        </div>
+                        <div class="task-actions">
+                            <button class="edit-btn" onclick="editTaskPrompt(${t.id}, '${escapeHtml(t.title)}', '${escapeHtml(t.description || '')}')">Edit</button> <!-- 1. Changed button text -->
+                            <button class="delete-btn" onclick="deleteTask(${t.id})">Delete</button> <!-- 1. Changed button text -->
+                        </div>
+                    `;
+                list.appendChild(li);
+            });
+        } catch (error) {
+            console.error("Error loading tasks:", error);
+            document.getElementById('tasks').innerHTML = '<li style="color: #C71585; text-align: center;">Failed to load tasks. Please try again later.</li>'; // 1. Changed text and color
+        }
     }
 
     async function addTask() {
-        let title = document.getElementById('title').value;
-        let desc = document.getElementById('desc').value;
-        if (!title) return alert("Введите название задачи!");
-        await fetch('/tasks', {
-            method: 'POST',
-            headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({title: title, description: desc})
-        });
-        document.getElementById('title').value = '';
-        document.getElementById('desc').value = '';
-        await loadTasks();
+        const titleInput = document.getElementById('title');
+        const descriptionInput = document.getElementById('description');
+        const title = titleInput.value.trim();
+        const description = descriptionInput.value.trim();
+
+        if (!title) {
+            alert("Please enter a task title!");
+            return;
+        }
+
+        try {
+            const res = await fetch('/tasks', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({title: title, description: description})
+            });
+
+            if (!res.ok) {
+                throw new Error(`HTTP error! status: ${res.status}`);
+            }
+
+            titleInput.value = '';
+            descriptionInput.value = '';
+            checkInput();
+            await loadTasks();
+        } catch (error) {
+            console.error("Error adding task:", error);
+            alert("Failed to add task. Please try again later.");
+        }
     }
 
-    // Загружаем задачи при открытии страницы
-    loadTasks();
+    async function toggleTaskCompletion(id, completed) {
+        try {
+            const res = await fetch(`/tasks/${id}`, {
+                method: 'PUT',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({completed: completed})
+            });
+
+            if (!res.ok) {
+                throw new Error(`HTTP error! status: ${res.status}`);
+            }
+            await loadTasks();
+        } catch (error) {
+            console.error("Error updating task status:", error);
+            alert("Failed to update task status. Please try again later.");
+        }
+    }
+
+    async function editTaskPrompt(id, currentTitle, currentDescription) {
+        let newTitle = prompt("Enter new task title:", currentTitle);
+        if (newTitle === null) return;
+        newTitle = newTitle.trim();
+        if (!newTitle) {
+            alert("Task title cannot be empty!");
+            return;
+        }
+
+        let newDescription = prompt("Enter new task description:", currentDescription);
+        if (newDescription === null) return;
+        newDescription = newDescription.trim();
+
+        try {
+            const res = await fetch(`/tasks/${id}`, {
+                method: 'PUT',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({title: newTitle, description: newDescription})
+            });
+
+            if (!res.ok) {
+                throw new Error(`HTTP error! status: ${res.status}`);
+            }
+            await loadTasks();
+        } catch (error) {
+            console.error("Error editing task:", error);
+            alert("Failed to edit task. Please try again later.");
+        }
+    }
+
+    async function deleteTask(id) {
+        if (!confirm("Are you sure you want to delete this task?")) {
+            return;
+        }
+        try {
+            const res = await fetch(`/tasks/${id}`, {
+                method: 'DELETE'
+            });
+
+            if (!res.ok && res.status !== 204) {
+                throw new Error(`HTTP error! status: ${res.status}`);
+            }
+            await loadTasks();
+        } catch (error) {
+            console.error("Error deleting task:", error);
+            alert("Failed to delete task. Please try again later.");
+        }
+    }
+
+    function filterTasks(filter) {
+        currentFilter = filter;
+        document.querySelectorAll('.filters button').forEach(button => {
+            button.classList.remove('active');
+        });
+        document.getElementById(`filter-${filter}`).classList.add('active');
+        loadTasks();
+    }
+
+    function escapeHtml(text) {
+        const map = {
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#039;'
+        };
+        return text.replace(/[&<>"']/g, function(m) { return map[m]; });
+    }
 </script>
 </body>
 </html>

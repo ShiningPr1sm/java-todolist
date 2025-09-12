@@ -41,3 +41,6 @@ build/
 
 ### Mac OS ###
 .DS_Store
+/todo.db
+/data/todo_db.mv.db
+/data/todo_db.trace.db
